@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Desafio das Gírias</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    color: #111;
+    text-align: center;
+    overflow: hidden;
+    
+    /* FUNDO COLORIDO ANIMADO */
+    background: linear-gradient(-45deg, #00c6ff, #0072ff, #00ffcc, #66ff99);
+    background-size: 400% 400%;
+    animation: gradientMove 10s ease infinite;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* CAMADA DE SUAVIZAÇÃO */
+.overlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.75);
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* TÍTULO */
+h1 {
+    font-size: 40px;
+    margin-top: 30px;
+    color: #004aad;
+    letter-spacing: 2px;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* BOTÕES */
+button {
+    display: block;
+    margin: 12px auto;
+    padding: 15px;
+    width: 90%;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255,255,255,0.9);
+    color: #111;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #004aad;
+    color: white;
+}
+
+/* FEEDBACK */
+.correct {
+    background: #4CAF50 !important;
+    color: white;
+}
+
+.wrong {
+    background: #ff4d4d !important;
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
+
+/* FINAL */
+#result {
+    font-size: 28px;
+}
+
+.win {
+    color: #008f5a;
+}
+
+.lose {
+    color: #d60000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="container">
+
+<h1>DESAFIO DAS GÍRIAS</h1>
+
+<div id="start">
+<p>Você entende a linguagem dos jogos digitais?</p>
+<button onclick="start()">Iniciar</button>
+</div>
+
+<div id="quiz" class="hidden">
+<h2 id="question"></h2>
+<div id="answers"></div>
+</div>
+
+<div id="end" class="hidden">
+<h2 id="result"></h2>
+<p id="score"></p>
+<button onclick="location.reload()">Reiniciar</button>
+</div>
+
+</div>
+
+<script>
+let quiz = [
+{
+q:"Quando um jogador diz que vai 'smokar', o que isso significa dentro da partida?",
+a:[
+"Utilizar uma habilidade de fumaça para bloquear a visão dos adversários",
+"Abandonar a partida por estar em desvantagem",
+"Esconder-se sem participar do jogo",
+"Atacar sem qualquer planejamento"
+],
+c:0
+},
+{
+q:"O que significa 'grifar' em um jogo online?",
+a:[
+"Ajudar outros jogadores a alcançar objetivos",
+"Prejudicar propositalmente o andamento do jogo",
+"Treinar para melhorar o desempenho",
+"Organizar estratégias em equipe"
+],
+c:1
+},
+{
+q:"Quando alguém está 'marotando', o que essa pessoa está fazendo?",
+a:[
+"Jogando de maneira totalmente competitiva",
+"Jogando para atrapalhar o inimigo",
+"Protegendo a base estrategicamente",
+"Seguindo rigorosamente as regras"
+],
+c:1
+},
+{
+q:"Se algo foi considerado 'miado', o que isso quer dizer?",
+a:[
+"Foi executado com perfeição",
+"Foi um alto dano atingido",
+"Foi uma estratégia avançada",
+"Foi uma vitória simples"
+],
+c:1
+},
+{
+q:"O que significa 'farmar' dentro dos jogos?",
+a:[
+"Construir estruturas rapidamente",
+"Acumular recursos ou pontos",
+"Atacar adversários constantemente",
+"Evitar confrontos"
+],
+c:1
+},
+{
+q:"Quando um jogador decide 'dropar' um item, o que ele faz?",
+a:[
+"Aprimora o item automaticamente",
+"Remove o item do jogo",
+"Deixa o item disponível no chão",
+"Utiliza o item imediatamente"
+],
+c:2
+},
+{
+q:"O que caracteriza uma área 'safe'?",
+a:[
+"Local de alto risco",
+"Local seguro sem ameaças imediatas",
+"Área com inimigos avançados",
+"Região inacessível"
+],
+c:1
+},
+{
+q:"O que significa ser chamado de 'noob'?",
+a:[
+"Jogador experiente",
+"Jogador iniciante ou com pouca habilidade",
+"Líder da equipe",
+"Usuário que utiliza trapaças"
+],
+c:1
+},
+{
+q:"O que define um jogador 'pro'?",
+a:[
+"Iniciante",
+"Baixo desempenho",
+"Alto nível de habilidade e experiência",
+"Desinteresse pelo jogo"
+],
+c:2
+},
+{
+q:"Quando um jogador decide 'rushar', o que ele faz?",
+a:[
+"Aguardar a ação do adversário",
+"Avançar rapidamente para atacar",
+"Defender posição",
+"Atuar isoladamente sem estratégia"
+],
+c:1
+}
+];
+
+let current = 0;
+let score = 0;
+
+function start(){
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+    load();
+}
+
+function load(){
+    let q = quiz[current];
+    document.getElementById("question").innerText = q.q;
+
+    let html = "";
+    q.a.forEach((ans,i)=>{
+        html += `<button onclick="answer(${i})">${ans}</button>`;
+    });
+
+    document.getElementById("answers").innerHTML = html;
+}
+
+function answer(i){
+    let correct = quiz[current].c;
+    let buttons = document.querySelectorAll("#answers button");
+
+    buttons.forEach((b,index)=>{
+        if(index===correct) b.classList.add("correct");
+        else b.classList.add("wrong");
+        b.disabled = true;
+    });
+
+    if(i===correct){
+        score++;
+    }
+
+    setTimeout(()=>{
+        current++;
+        if(current<quiz.length){
+            load();
+        } else {
+            end();
+        }
+    },1500);
+}
+
+function end(){
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("end").classList.remove("hidden");
+
+    let result = score >= 7 ? "Desempenho avançado" : "Desempenho básico";
+
+    document.getElementById("result").innerHTML =
+        `<span class="${score>=7?'win':'lose'}">${result}</span>`;
+
+    document.getElementById("score").innerText =
+        `Pontuação: ${score} de ${quiz.length}`;
+}
+</script>
+
+</body>
+</html>
